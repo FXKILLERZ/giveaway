@@ -300,18 +300,6 @@ input[type=text]:focus,input[type=email]:focus,input[type=tel]:focus{outline:non
     <label class="f">Phone / WhatsApp<input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="082 123 4567" required></label>
     <label class="f full">Space Markets client ID or MT5 number<small>Optional, but it gets your entry verified faster</small><input type="text" id="acct" name="acct" autocomplete="off"></label>
 
-    <label class="drop full" id="d1">
-      <input type="file" id="shotAcct" accept="image/*">
-      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
-      <img alt="">
-      <div><b>Screenshot of your Space Markets account <span style="color:var(--red)">*</span></b><em>Client portal or welcome email with your name showing</em></div>
-    </label>
-    <label class="drop full" id="d2">
-      <input type="file" id="shotFollow" accept="image/*">
-      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
-      <img alt="">
-      <div><b>Screenshot showing you follow both pages</b><em>Optional extra proof</em></div>
-    </label>
 
     <label class="chk full"><input type="checkbox" id="age"> I'm 18 or older and live in South Africa.</label>
     <label class="chk full"><input type="checkbox" id="consent"> I agree to the giveaway rules, and I consent to FX Killerz storing my details to run this giveaway and contact me about it.</label>
@@ -347,8 +335,8 @@ footer .flogos{display:flex;justify-content:center;align-items:center;gap:16px;m
       <li>To qualify, follow <span class="h-fx">@fx_killerz_</span> and <span class="h-sm">@spacemarkets_</span> on Instagram, hold a Space Markets account, and submit this form before entries close on <span id="closeTxt2">15 Jan 2027</span>.</li>
       <li>Entry is free. No deposit or trading is required.</li>
       <li>Open to South African residents aged 18 and older. One entry per person; duplicates are removed.</li>
-      <li>Every entry is checked by hand. Missing steps, fake accounts or edited screenshots are disqualified.</li>
-      <li>The winner is drawn at random from valid entries on <span id="drawTxt3">20 Jan 2027</span>, announced on Instagram and contacted by email and phone. No reply within 72 hours means a new winner is drawn.</li>
+      <li>Every entry is checked by hand before the draw. Entries that don't follow both accounts or don't have a Space Markets account are disqualified.</li>
+      <li>The winner is drawn at random from entries on <span id="drawTxt3">20 Jan 2027</span>, announced on Instagram and contacted by email and phone. No reply within 72 hours means a new winner is drawn.</li>
       <li>Your details are used only to run this giveaway and aren't sold or shared, apart from confirming your account with Space Markets.</li>
     </ol>
     <p class="foot">This giveaway is run by FX Killerz. It is in no way sponsored, endorsed, administered by or associated with Instagram or Meta. MacBook is a trademark of Apple Inc., which is not involved in this giveaway. Trading forex and CFDs carries a high level of risk and may not be suitable for everyone.</p>
@@ -481,32 +469,6 @@ function refresh(){
 steps.forEach(s => $(s).addEventListener("change", refresh));
 refresh(); tick(); timer = setInterval(tick, 1000);
 
-const shots = {};
-function compress(file){
-  return new Promise((res, rej) => {
-    const img = new Image();
-    img.onload = () => {
-      const max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(img.src);
-      res(c.toDataURL("image/jpeg", 0.82));
-    };
-    img.onerror = () => rej(new Error("That file isn't an image we can read. Try a PNG or JPG screenshot."));
-    img.src = URL.createObjectURL(file);
-  });
-}
-[["shotAcct","d1"],["shotFollow","d2"]].forEach(([inp, box]) => {
-  $(inp).addEventListener("change", async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      shots[inp] = await compress(f);
-      const b = $(box); b.classList.add("has"); b.querySelector("img").src = shots[inp];
-      b.querySelector("em").textContent = f.name + " · tap to change";
-    } catch (err) { showErr(err.message); }
-  });
-});
 function showErr(t){ const m = $("msg"); m.textContent = t; m.className = "msg full err"; m.scrollIntoView({block:"center", behavior:"smooth"}); }
 
 $("f").addEventListener("submit", async e => {
@@ -519,14 +481,12 @@ $("f").addEventListener("submit", async e => {
   if (!/^[a-z0-9._]{1,30}$/.test(ig)) return showErr("Please enter a valid Instagram handle, like @yourname.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr("Please enter a valid email address.");
   if (phone.replace(/\D/g, "").length < 9) return showErr("Please enter a valid phone number.");
-  if (!shots.shotAcct) return showErr("Please upload a screenshot of your Space Markets account.");
   if (!$("age").checked || !$("consent").checked) return showErr("Please tick both boxes at the bottom of the form.");
   const btn = $("go"); btn.disabled = true; btn.textContent = "Sending your entry…";
   const payload = {
     name: $("name").value.trim(), instagram: ig, email, phone,
     account: $("acct").value.trim(),
     followedFx: $("s1").checked, followedSm: $("s2").checked, hasAccount: $("s3").checked,
-    shotAccount: shots.shotAcct, shotFollow: shots.shotFollow || "",
     userAgent: navigator.userAgent
   };
   try {
